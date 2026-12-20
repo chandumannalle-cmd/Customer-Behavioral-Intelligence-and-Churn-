@@ -10,3 +10,6 @@ font = "sans serif"
 showSidebarNavigation = false
 toolbarMode = "minimal"
 
+[browser]
+gatherUsageStats = false
+
