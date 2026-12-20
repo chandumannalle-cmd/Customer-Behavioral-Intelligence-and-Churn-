@@ -10,5 +10,3 @@ font = "sans serif"
 showSidebarNavigation = false
 toolbarMode = "minimal"
 
-[ui]
-hideTopBar = false

@@ -601,7 +601,7 @@ def train_risk_model(df: pd.DataFrame):
             ("cat", OneHotEncoder(handle_unknown="ignore"), available_cat),
         ]
     )
-    clf = LogisticRegression(max_iter=1000, class_weight="balanced", solver="liblinear")
+    clf = LogisticRegression(max_iter=1000, class_weight="balanced", solver="lbfgs")
     pipe = Pipeline([("prep", preprocessor), ("clf", clf)])
     pipe.fit(X, y)
     return pipe, available_num, available_cat
@@ -692,7 +692,7 @@ with st.sidebar:
     channel_options = sorted([c for c in df["acquisition_channel"].dropna().unique().tolist()])
     status_options = ["Active", "Churned"]
 
-    if st.button("Reset filters", use_container_width=True):
+    if st.button("Reset filters", width="stretch"):
         for k in ["f_plans", "f_regions", "f_channels", "f_status", "f_tenure"]:
             if k in st.session_state:
                 del st.session_state[k]
@@ -824,7 +824,7 @@ with tab_overview:
             marker_line_width=1,
         )
         fig.update_layout(yaxis_tickformat=".0%", coloraxis_showscale=False, xaxis_title=None, yaxis_title="Churn rate")
-        st.plotly_chart(style_fig(fig, height=410), use_container_width=True)
+        st.plotly_chart(style_fig(fig, height=410), width="stretch")
 
     with c2:
         mix = f_scored["status"].value_counts().reindex(["Active", "Churned"]).fillna(0).reset_index()
@@ -838,7 +838,7 @@ with tab_overview:
         fig_mix.update_traces(textinfo="percent+label", textfont_size=13, pull=[0.02, 0.02],
                               hovertemplate="<b>%{label}</b><br>Customers: %{value:,}<br>Share: %{percent}<extra></extra>")
         fig_mix.add_annotation(text=f"<b>{total_customers:,}</b><br><span style='font-size:12px;color:#64748B'>customers</span>", x=0.5, y=0.5, showarrow=False, font=dict(size=20, color="#0F172A"))
-        st.plotly_chart(style_fig(fig_mix, height=410), use_container_width=True)
+        st.plotly_chart(style_fig(fig_mix, height=410), width="stretch")
 
     st.markdown("")
     d1, d2 = st.columns((1, 1))
@@ -852,7 +852,7 @@ with tab_overview:
         )
         fig_rev.update_traces(texttemplate="$%{text:,.0f}", textposition="outside", cliponaxis=False)
         fig_rev.update_layout(xaxis_title=None, yaxis_title="Monthly revenue (USD)", showlegend=False)
-        st.plotly_chart(style_fig(fig_rev, height=360), use_container_width=True)
+        st.plotly_chart(style_fig(fig_rev, height=360), width="stretch")
 
     with d2:
         risk_mix = (
@@ -873,7 +873,7 @@ with tab_overview:
         fig_risk_mix.update_traces(textposition="outside", cliponaxis=False,
                                    hovertemplate="<b>%{x}</b><br>Customers: %{y:,}<br>Revenue: $%{customdata[0]:,.0f}<extra></extra>")
         fig_risk_mix.update_layout(xaxis_title=None, yaxis_title="Customers", showlegend=False)
-        st.plotly_chart(style_fig(fig_risk_mix, height=360), use_container_width=True)
+        st.plotly_chart(style_fig(fig_risk_mix, height=360), width="stretch")
 
     section_header("Lifecycle Health", "How engagement and churn evolve across tenure stages.")
     tenure_seg = (
@@ -900,7 +900,7 @@ with tab_overview:
         yaxis=dict(title="Churn rate", tickformat=".0%"),
         yaxis2=dict(title="Avg engagement score", overlaying="y", side="right", range=[0, 100]),
     )
-    st.plotly_chart(style_fig(fig_t, height=400), use_container_width=True)
+    st.plotly_chart(style_fig(fig_t, height=400), width="stretch")
 
     # 3D segment surface
     section_header("3D Segment Landscape", "Interactive 3D view of churn rate across plan and tenure segments (rotate/zoom).")
@@ -936,7 +936,7 @@ with tab_overview:
             zaxis_title="Churn rate (%)",
             camera=dict(eye=dict(x=1.7, y=-1.6, z=1.1)),
         ))
-        st.plotly_chart(fig_surf, use_container_width=True)
+        st.plotly_chart(fig_surf, width="stretch")
 
 # -------------------- Usage Behavior --------------------
 with tab_usage:
@@ -967,7 +967,7 @@ with tab_usage:
             title=f"{metric_label} by customer status",
         )
         fig_box.update_layout(xaxis_title=None, yaxis_title=metric_label)
-        st.plotly_chart(style_fig(fig_box, height=400), use_container_width=True)
+        st.plotly_chart(style_fig(fig_box, height=400), width="stretch")
 
     with right:
         fig_hist = px.histogram(
@@ -981,7 +981,7 @@ with tab_usage:
             title=f"Distribution: {metric_label}",
         )
         fig_hist.update_layout(yaxis_title="Customers", xaxis_title=metric_label)
-        st.plotly_chart(style_fig(fig_hist, height=400), use_container_width=True)
+        st.plotly_chart(style_fig(fig_hist, height=400), width="stretch")
 
     section_header("3D Engagement Landscape", "Interactive 3D view of usage, recency, and risk. Rotate to explore where churn clusters form.")
     required_3d = {"sessions_last_30d", "days_since_last_login"}.issubset(set(f_scored.columns))
@@ -1011,7 +1011,7 @@ with tab_usage:
             zaxis_title=z_label,
             camera=dict(eye=dict(x=1.6, y=1.6, z=1.05)),
         ))
-        st.plotly_chart(fig_3d, use_container_width=True)
+        st.plotly_chart(fig_3d, width="stretch")
     else:
         st.info("Need `sessions_last_30d` and `days_since_last_login` columns for the 3D view.")
 
@@ -1033,7 +1033,7 @@ with tab_usage:
     for col in ["avg_engagement", "avg_sessions_30d", "avg_days_since_login", "avg_csat", "avg_monthly_revenue"]:
         if col in display_summary.columns:
             display_summary[col] = pd.to_numeric(display_summary[col], errors="coerce").round(2)
-    st.dataframe(display_summary, use_container_width=True, hide_index=True)
+    st.dataframe(display_summary, width="stretch", hide_index=True)
 
 # -------------------- Churn & Switching Drivers --------------------
 with tab_churn:
@@ -1065,7 +1065,7 @@ with tab_churn:
                 hovertemplate="<b>%{y}</b><br>Customers: %{x:,}<br>Share: %{customdata[0]:.1%}<extra></extra>",
             )
             fig_reason.update_layout(yaxis_title=None, xaxis_title="Churned customers", coloraxis_showscale=False)
-            st.plotly_chart(style_fig(fig_reason, height=420), use_container_width=True)
+            st.plotly_chart(style_fig(fig_reason, height=420), width="stretch")
 
     with c2:
         signal_cols = [
@@ -1107,7 +1107,7 @@ with tab_churn:
                     text_auto=".1f",
                 )
                 fig_sig.update_layout(xaxis_title=None, yaxis_title="% of customers")
-                st.plotly_chart(style_fig(fig_sig, height=420), use_container_width=True)
+                st.plotly_chart(style_fig(fig_sig, height=420), width="stretch")
             else:
                 st.info("No competitor signal columns available.")
         else:
@@ -1145,7 +1145,7 @@ with tab_churn:
             zaxis_title="Churn risk score",
             camera=dict(eye=dict(x=1.7, y=1.35, z=1.1)),
         ))
-        st.plotly_chart(fig_3d_drv, use_container_width=True)
+        st.plotly_chart(fig_3d_drv, width="stretch")
     else:
         st.info("3D driver landscape needs `price_sensitivity`, `csat_score`, and risk scores.")
 
@@ -1155,7 +1155,7 @@ with tab_churn:
         if "Churned" in pivot.columns and "Active" in pivot.columns:
             pivot["churned_minus_active"] = pivot["Churned"] - pivot["Active"]
         pivot = pivot.reset_index().round(2)
-        st.dataframe(pivot, use_container_width=True, hide_index=True)
+        st.dataframe(pivot, width="stretch", hide_index=True)
 
     section_header("Model-Based Driver Impact", "Which factors most increase or decrease churn probability (explainable model).")
     if model is None:
@@ -1182,7 +1182,7 @@ with tab_churn:
             hover_data={"abs_impact": ":.3f", "coefficient": ":.3f"},
         )
         fig_imp.update_layout(yaxis_title=None, xaxis_title="Impact on churn likelihood", legend_title_text="")
-        st.plotly_chart(style_fig(fig_imp, height=520), use_container_width=True)
+        st.plotly_chart(style_fig(fig_imp, height=520), width="stretch")
         st.caption("Positive values increase churn likelihood; negative values are protective. Use with business context before taking action.")
 
 # -------------------- At-Risk Customers --------------------
@@ -1202,7 +1202,7 @@ with tab_risk:
                 marginal="box",
             )
             fig_risk.update_layout(xaxis_title="Churn risk score (0-100)", yaxis_title="Active customers")
-            st.plotly_chart(style_fig(fig_risk, height=400), use_container_width=True)
+            st.plotly_chart(style_fig(fig_risk, height=400), width="stretch")
         else:
             st.info("Risk scores unavailable (model not trained). Showing heuristic risk segments only.")
 
@@ -1226,7 +1226,7 @@ with tab_risk:
         )
         fig_rc.update_traces(textposition="outside", cliponaxis=False)
         fig_rc.update_layout(xaxis_title=None, yaxis_title="Active customers", showlegend=False)
-        st.plotly_chart(style_fig(fig_rc, height=400), use_container_width=True)
+        st.plotly_chart(style_fig(fig_rc, height=400), width="stretch")
 
     section_header("3D Priority Matrix", "Identify high-value customers with high churn risk and low engagement for immediate action.")
     if {"churn_risk_score", "engagement_score", "monthly_revenue"}.issubset(set(active_df.columns)) and not active_df.empty:
@@ -1251,7 +1251,7 @@ with tab_risk:
             zaxis_title="Monthly revenue",
             camera=dict(eye=dict(x=1.5, y=1.6, z=1.1)),
         ))
-        st.plotly_chart(fig_p3, use_container_width=True)
+        st.plotly_chart(fig_p3, width="stretch")
 
     section_header("Action Queue", "Filter and export a prioritized outreach list for your retention team.")
     colf1, colf2, colf3, colf4 = st.columns([1, 1, 1, 1])
@@ -1315,7 +1315,7 @@ with tab_risk:
         kpi_card("High-risk accounts", f"{high_n:,}", "Highest priority for outreach", BRAND["danger"])
 
     st.markdown("<div style='height:0.4rem'></div>", unsafe_allow_html=True)
-    st.dataframe(table[display_cols].head(max_rows), use_container_width=True, hide_index=True)
+    st.dataframe(table[display_cols].head(max_rows), width="stretch", hide_index=True)
 
     csv = table[display_cols].to_csv(index=False).encode("utf-8")
     st.download_button(
@@ -1401,7 +1401,7 @@ with tab_insights:
         ))
         fig_gauge = style_fig(fig_gauge, height=340)
         fig_gauge.update_layout(margin=dict(l=30, r=30, t=60, b=20))
-        st.plotly_chart(fig_gauge, use_container_width=True)
+        st.plotly_chart(fig_gauge, width="stretch")
         st.caption("Health index blends retention and engagement (directional indicator, not a forecast).")
 
     st.markdown("")
@@ -1437,7 +1437,7 @@ with tab_insights:
     st.markdown("")
     with st.expander("Data preview / columns", expanded=False):
         st.write(f"Rows in view: {len(f_scored):,} | Columns: {len(f_scored.columns):,}")
-        st.dataframe(f_scored.head(50), use_container_width=True)
+        st.dataframe(f_scored.head(50), width="stretch")
         st.code(", ".join(f_scored.columns.tolist()))
 
     st.markdown(
